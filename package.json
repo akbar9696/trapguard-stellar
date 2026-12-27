@@ -1,0 +1,20 @@
+{
+  "name": "trapguard-stellar",
+  "version": "1.0.0",
+  "description": "TrapGuard Stellar - a cooling-off payment guard for agent payments on Stellar",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/demo.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}
