@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrapGuard Stellar — invoice trap scorer</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; background:#0b1020; color:#e8ecf8; }
+  h1 { font-size: 1.5rem; } label { display:block; margin:.8rem 0 .2rem; font-size:.9rem; color:#aab4d4; }
+  input, textarea { width:100%; padding:.55rem; border-radius:.5rem; border:1px solid #2a3358; background:#141a33; color:#fff; box-sizing:border-box; }
+  button { margin-top:1rem; padding:.7rem 1.4rem; border:0; border-radius:.6rem; background:#ffd23f; color:#111; font-weight:700; cursor:pointer; }
+  #out { margin-top:1.2rem; padding:1rem; border-radius:.8rem; background:#141a33; display:none; }
+  .APPROVE{color:#3ddc84}.HOLD{color:#ffd23f}.BLOCK{color:#ff5c5c}
+  a{color:#8ab4ff} small{color:#aab4d4}
+</style>
+</head>
+<body>
+<h1>🛡️ TrapGuard Stellar</h1>
+<p>A cooling-off payment guard for AI agents that pay on Stellar.
+Paste an invoice your agent is about to pay — get a verdict before money moves.</p>
+
+<label>Amount (XLM)</label>
+<input id="amount" type="number" value="500">
+<label>Promised return (XLM, if they promise money back)</label>
+<input id="promised" type="number" value="1000">
+<label>Invoice memo / description</label>
+<textarea id="memo" rows="2">Crypto giveaway! Send and get double your money, guaranteed return</textarea>
+<label><input id="first" type="checkbox" checked style="width:auto"> First-time payee</label>
+<label>Payee on-chain tx count</label>
+<input id="txcount" type="number" value="0">
+<button onclick="score()">Score this invoice</button>
+
+<div id="out"></div>
+<p><small>Same rules as <code>src/guard.js</code>. On testnet, APPROVE pays directly,
+HOLD parks funds in a claimable-balance cooling-off escrow, BLOCK moves 0 XLM.
+Verified run: <a href="https://stellar.expert/explorer/testnet/tx/2c8286a5d3fb3782b7de125ce6de436159c272758844059748bc532a4af78283">BLOCK tx</a> ·
+<a href="https://stellar.expert/explorer/testnet/tx/fe1f1e10c1b2075d11368fea7a1855e1bd913e0275639e45745df20554d5ba66">HOLD escrow tx</a> ·
+<a href="https://stellar.expert/explorer/testnet/tx/89a59e8814394b050e6f5986501ce0a2fee76599c962adecba6fe299b9a5f836">APPROVE tx</a></small></p>
+
+<script>
+const TRAP = ["double your","guaranteed return","guaranteed profit","send and get","gift card","unlock fee","pay a fee to","secret investment","crypto giveaway","risk-free","risk free","act now","urgent","limited slots","wire transfer only","do not tell","keep this secret"];
+function score(){
+  const amount=+document.getElementById('amount').value||0;
+  const promised=+document.getElementById('promised').value||0;
+  const memo=document.getElementById('memo').value.toLowerCase();
+  const first=document.getElementById('first').checked;
+  const txc=+document.getElementById('txcount').value||0;
+  let s=0; const why=[];
+  if(promised&&amount){const m=promised/amount;
+    if(m>=1.5){s+=45;why.push(`promised return ${m.toFixed(1)}x (+45)`)}
+    else if(m>1.05){s+=20;why.push(`promised return ${m.toFixed(2)}x (+20)`)}}
+  const hits=TRAP.filter(p=>memo.includes(p)).length;
+  if(hits){const pts=Math.min(45,hits*15);s+=pts;why.push(`${hits} trap phrase(s) (+${pts})`)}
+  if(first){s+=20;why.push('first-time payee (+20)')}
+  if(txc<5){s+=15;why.push(`payee has only ${txc} on-chain tx (+15)`)}
+  else if(txc<50){s+=5;why.push(`thin payee history (${txc} tx) (+5)`)}
+  const ratio=amount/10;
+  if(ratio>=20){s+=25;why.push(`amount ${ratio.toFixed(0)}x median payment (+25)`)}
+  else if(ratio>=5){s+=12;why.push(`amount ${ratio.toFixed(1)}x median payment (+12)`)}
+  s=Math.min(100,s);
+  const v=s>=60?'BLOCK':s>=30?'HOLD':'APPROVE';
+  const action={APPROVE:'Pay directly.',HOLD:'Park in claimable-balance cooling-off escrow; human can veto.',BLOCK:'Move 0 XLM; anchor verdict on-chain.'}[v];
+  const out=document.getElementById('out'); out.style.display='block';
+  out.innerHTML=`<h2 class="${v}">${v} — ${s}/100</h2><p>${action}</p><ul>${(why.length?why:['no trap signals']).map(r=>`<li>${r}</li>`).join('')}</ul>`;
+}
+score();
+</script>
+</body>
+</html>
