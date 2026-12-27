@@ -1,0 +1,56 @@
+{
+  "network": "stellar-testnet",
+  "agentAccount": "GAZWLWLQEVRZBE35QZPBE7CBUPXT3N5YG7TOTUNCR3FG7JSX5SQBNVUZ",
+  "merchantAccount": "GAFJ7OVO2RFGT6VIONEYIGR56O43ABQW6WK2W4UXLANCD6HJ34M4NFAA",
+  "runAt": "2026-12-27T02:44:32.632Z",
+  "results": [
+    {
+      "label": "1) Routine API bill from a known merchant",
+      "amountXlm": 5,
+      "payee": "GAFJ7OVO2RFGT6VIONEYIGR56O43ABQW6WK2W4UXLANCD6HJ34M4NFAA",
+      "score": 15,
+      "verdict": "APPROVE",
+      "reasons": [
+        "payee has only 1 on-chain tx (+15)"
+      ],
+      "action": "paid directly",
+      "txHash": "89a59e8814394b050e6f5986501ce0a2fee76599c962adecba6fe299b9a5f836",
+      "balanceId": null,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/89a59e8814394b050e6f5986501ce0a2fee76599c962adecba6fe299b9a5f836"
+    },
+    {
+      "label": "2) Big first payment to a brand-new vendor, pressure language",
+      "amountXlm": 40,
+      "payee": "GBL5DE6R7ITUOQNYIXMWOKNYHOXXXY7RA2ZQHBESVL47WQCJF2QKIKRU",
+      "score": 50,
+      "verdict": "HOLD",
+      "reasons": [
+        "1 trap phrase(s) in memo (+15)",
+        "first-time payee (+20)",
+        "payee has only 0 on-chain tx (+15)"
+      ],
+      "action": "held in cooling-off claimable balance (payee claims after 60s, payer reclaims after 3600s)",
+      "txHash": "fe1f1e10c1b2075d11368fea7a1855e1bd913e0275639e45745df20554d5ba66",
+      "balanceId": "000000003dbdc4e840b19cf46fb7144e42d0a620ff2ff2a7ee5859f6ffd4cf05b2f90b9f",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/fe1f1e10c1b2075d11368fea7a1855e1bd913e0275639e45745df20554d5ba66"
+    },
+    {
+      "label": "3) Classic giveaway trap: send 500, get 1000 back",
+      "amountXlm": 500,
+      "payee": "GAQDB3N45AMIZEV5ITK4S57PBP7VDXIHI5S26W77BYBE2IDX3MFVCYDI",
+      "score": 100,
+      "verdict": "BLOCK",
+      "reasons": [
+        "promised return 2.0x the payment (+45)",
+        "4 trap phrase(s) in memo (+45)",
+        "first-time payee (+20)",
+        "payee has only 0 on-chain tx (+15)",
+        "amount is 50x the payer's median payment (+25)"
+      ],
+      "action": "blocked, verdict anchored on-chain, 0 XLM moved",
+      "txHash": "2c8286a5d3fb3782b7de125ce6de436159c272758844059748bc532a4af78283",
+      "balanceId": null,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/2c8286a5d3fb3782b7de125ce6de436159c272758844059748bc532a4af78283"
+    }
+  ]
+}
